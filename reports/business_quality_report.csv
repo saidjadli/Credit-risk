@@ -1,0 +1,8 @@
+Rule,Affected_Rows,Percentage
+Non-positive income,0,0.0
+Non-positive credit,0,0.0
+Non-positive annuity,0,0.0
+Age outside 18-100 years,0,0.0
+Negative number of children,0,0.0
+Invalid family size,0,0.0
+Children exceed family size,0,0.0
