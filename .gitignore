@@ -1,4 +1,16 @@
-.venv
+.venv/
+
+__pycache__/
 
 
-data
+.ipynb_checkpoints/
+
+
+data/raw/
+data/processed/
+
+
+models/
+
+
+.env
