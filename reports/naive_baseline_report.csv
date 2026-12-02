@@ -1,0 +1,2 @@
+Model,Accuracy,Balanced_Accuracy,Precision,Recall,F1_Score,Evaluation_Scope
+Majority Class Baseline,0.9192711805431351,0.5,0.0,0.0,0.0,Descriptive - Full labeled dataset
