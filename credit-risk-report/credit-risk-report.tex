@@ -3,8 +3,14 @@
 % ===== Packages : mise en page proche du modele fourni =====
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
-\frenchsetup{SmallCapsFigTabCaptions=false}
+
+% language
+% english
+\usepackage[english]{babel}
+% frensh
+% \usepackage[french]{babel}
+% \frenchsetup{SmallCapsFigTabCaptions=false}
+
 \usepackage{lmodern}
 \usepackage{geometry}
 \usepackage{graphicx}
@@ -23,40 +29,72 @@
 \usepackage{amssymb}
 
 
+% ===== Page configuration =====
 \geometry{margin=2.5cm}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \emergencystretch=4em
 \captionsetup{font=small,labelfont=bf}
 \graphicspath{{./images/}}
-\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
-\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{gray!8},
-    frame=single,breaklines=true,columns=fullflexible,showstringspaces=false}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{gray!8},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    showstringspaces=false
+}
 
 
 
+% ===== Project information =====
+\newcommand{\projecttitle}{
+    Credit Risk Assessment\\
+    Using Machine Learning
+}
 
-% ===== Informations a personnaliser =====
-\newcommand{\titre}{Conception, simulation et sécurisation\\d'un réseau agricole intelligent}
-\newcommand{\enseignant}{Pr. ...}
-\newcommand{\eleves}{
+% \newcommand{\enseignant}{Pr. ...}
+\newcommand{\projectauthor}{
 Said JADLI
 }
 
-\newcommand{\modulecours}{Réseaux et protocoles de communication}
+\newcommand{\projectdomain}{
+    Banking \& Financial Services
+}
 
-% ===== Captures : si le fichier manque, un cadre apparait =====
+
+\newcommand{\projectyear}{2026--2027}
+
+
+
+% ===== Screenshots: placeholder if the file is missing =====
 \newcommand{\preuve}[2]{%
 \begin{figure}[H]
     \centering
     \IfFileExists{images/#1}{%
-        \includegraphics[width=0.91\textwidth,height=0.38\textheight,keepaspectratio]{images/#1}%
+        \includegraphics[
+            width=0.91\textwidth,
+            height=0.38\textheight,
+            keepaspectratio
+        ]{images/#1}%
     }{%
-        \fbox{\parbox[c][3cm][c]{0.85\textwidth}{\centering
-        Capture à ajouter : \texttt{\detokenize{#1}}}}%
+        \fbox{
+            \parbox[c][3cm][c]{0.85\textwidth}{
+                \centering
+                Screenshot to be added:
+                \texttt{\detokenize{#1}}
+            }
+        }%
     }
     \caption{#2}
-\end{figure}}
+\end{figure}
+}
 
 
 
@@ -68,46 +106,52 @@ Said JADLI
 
 
 
-% ===== PAGE DE GARDE =====
+% ===== TITLE PAGE =====
 \begin{titlepage}
-\centering
+
+
+    \centering
 \IfFileExists{logos/logo-ensa-long.png}{%
-    \includegraphics[width=0.8\textwidth]{logos/logo-ensa-long.png}}{}
+    \includegraphics[width=0.8\textwidth]
+    {logos/logo-ensa-long.png}}{}
 \vspace{1.5cm}
 
 \vspace{1.5cm}
-{\LARGE\textsc{Rapport de projet}\par}
+{\LARGE\textsc{Personal Project Report}\par}
 \vspace{1.1cm}
 \hrule\vspace{0.55cm}
-{\huge\bfseries \titre\par}
+{\huge\bfseries \projecttitle\par}
 \vspace{0.55cm}\hrule
 \vspace{1cm}
-{\Large Module : \modulecours\par}
+{\Large \projectdomain\par}
 \vspace{1.8cm}
-\begin{minipage}{0.52\textwidth}
-\raggedright\large
-\textbf{Réalisé par :}\\[0.3cm]
-\eleves
-\end{minipage}\hfill
-\begin{minipage}{0.4\textwidth}
-\raggedleft\large
-\textbf{Encadré par :}\\[0.3cm]
-\enseignant
-\end{minipage}
+
+
+\begin{flushleft}
+    \large
+    \hspace*{0.5cm}\textbf{Developed by:}\\[0.3cm]
+    \hspace*{0.5cm}\projectauthor
+\end{flushleft}
+
+
 \vfill
-{\large Année universitaire 2026--2027\par}
-{\large ENSA Tétouan\par}
+
+{\large Project Year: \projectyear\par}
+{\large ENSA Tetouan\par}
+
 \end{titlepage}
 
+
+% ===== TABLE OF CONTENTS =====
 \tableofcontents
 \newpage
 
 
+% ===== REPORT CONTENT =====
 
+\chapter{Introduction}
 
-\chapter{...}
-
-\section{...}
+\section{Project Overview}
 
 
 
