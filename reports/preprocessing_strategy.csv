@@ -1,0 +1,12 @@
+Feature,Issue,Proposed_Strategy,Reason,Status
+SK_ID_CURR,Identifier,Exclude from model inputs,Reserved for joins and traceability,Defined
+TARGET,Target variable,Separate from input features,Prevent direct target leakage,Defined
+OWN_CAR_AGE,Structural missing values,Conditional imputation,Missing values mainly represent non-car owners,To evaluate
+OCCUPATION_TYPE,Missing categorical information,Unknown or Not Applicable category,Missingness is associated with income type,To evaluate
+DAYS_EMPLOYED,Special value 365243,Replace with NaN and add indicator,Special value is not a valid employment duration,To evaluate
+ORGANIZATION_TYPE,Special category XNA,Investigate semantic meaning,Potential structural missing information,To evaluate
+AMT_INCOME_TOTAL,Extreme values and skewness,Evaluate log transformation,Reduce the influence of extreme financial values,To evaluate
+CNT_CHILDREN,Potentially valid IQR outliers,Retain plausible observations,Large families are not necessarily invalid,To evaluate
+EXT_SOURCE_1/2/3,Missingness and uncertain data provenance,Imputation and ablation study,Assess predictive contribution and availability,To evaluate
+CODE_GENDER,Fairness considerations,Exclude from initial model inputs,Retain separately for fairness assessment,Proposed
+TARGET distribution,Class imbalance,Class weighting and threshold optimization,Improve risk detection and evaluate trade-offs,To evaluate

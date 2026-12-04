@@ -17,3 +17,9 @@ models/
 
 
 notebook_practice
+
+
+
+credit-risk-report/*
+!credit-risk-report/credit-risk-report.tex
+!credit-risk-report/credit-risk-report.pdf

@@ -1,0 +1,119 @@
+\documentclass[a4paper,12pt]{report}
+
+% ===== Packages : mise en page proche du modele fourni =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchsetup{SmallCapsFigTabCaptions=false}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{tabularx}
+\renewcommand{\arraystretch}{1.3}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\emergencystretch=4em
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{./images/}}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{gray!8},
+    frame=single,breaklines=true,columns=fullflexible,showstringspaces=false}
+
+
+
+
+% ===== Informations a personnaliser =====
+\newcommand{\titre}{Conception, simulation et sécurisation\\d'un réseau agricole intelligent}
+\newcommand{\enseignant}{Pr. ...}
+\newcommand{\eleves}{
+Said JADLI
+}
+
+\newcommand{\modulecours}{Réseaux et protocoles de communication}
+
+% ===== Captures : si le fichier manque, un cadre apparait =====
+\newcommand{\preuve}[2]{%
+\begin{figure}[H]
+    \centering
+    \IfFileExists{images/#1}{%
+        \includegraphics[width=0.91\textwidth,height=0.38\textheight,keepaspectratio]{images/#1}%
+    }{%
+        \fbox{\parbox[c][3cm][c]{0.85\textwidth}{\centering
+        Capture à ajouter : \texttt{\detokenize{#1}}}}%
+    }
+    \caption{#2}
+\end{figure}}
+
+
+
+
+\begin{document}
+
+
+
+
+
+
+% ===== PAGE DE GARDE =====
+\begin{titlepage}
+\centering
+\IfFileExists{logos/logo-ensa-long.png}{%
+    \includegraphics[width=0.8\textwidth]{logos/logo-ensa-long.png}}{}
+\vspace{1.5cm}
+
+\vspace{1.5cm}
+{\LARGE\textsc{Rapport de projet}\par}
+\vspace{1.1cm}
+\hrule\vspace{0.55cm}
+{\huge\bfseries \titre\par}
+\vspace{0.55cm}\hrule
+\vspace{1cm}
+{\Large Module : \modulecours\par}
+\vspace{1.8cm}
+\begin{minipage}{0.52\textwidth}
+\raggedright\large
+\textbf{Réalisé par :}\\[0.3cm]
+\eleves
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}
+\raggedleft\large
+\textbf{Encadré par :}\\[0.3cm]
+\enseignant
+\end{minipage}
+\vfill
+{\large Année universitaire 2026--2027\par}
+{\large ENSA Tétouan\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+
+
+
+\chapter{...}
+
+\section{...}
+
+
+
+
+
+
+
+
+\end{document}
