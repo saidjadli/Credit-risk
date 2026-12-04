@@ -147,11 +147,546 @@ Said JADLI
 \newpage
 
 
+
+
+
 % ===== REPORT CONTENT =====
 
+% ============================================================
+% Report content only -- include after the table of contents.
+% Compatible with the existing credit-risk-report.tex preamble.
+% ============================================================
+
 \chapter{Introduction}
+\label{chap:introduction}
 
 \section{Project Overview}
+Credit risk assessment is a central problem in banking and financial services. Before granting a loan, a financial institution must evaluate the likelihood that an applicant will experience repayment difficulties. An inaccurate assessment can expose the institution to financial losses or create unnecessary barriers for applicants who would otherwise repay their loans.
+
+This personal project investigates how machine learning can support credit risk assessment using structured financial and historical data. The objective is to develop an end-to-end, reproducible and explainable decision-support prototype, covering the full analytical lifecycle from data acquisition to model deployment. The initial implementation uses the publicly available Home Credit Default Risk dataset.
+
+\section{Business Problem and Scope}
+The project addresses a supervised binary classification problem. Let $\mathbf{x}$ denote the information available for a credit application and $Y$ its observed repayment outcome. The intended model estimates
+\begin{equation}
+    \widehat{p}(\mathbf{x}) = \widehat{P}(Y=1\mid\mathbf{x}).
+\end{equation}
+Here, the positive class represents payment difficulties as defined by the dataset provider. The system is designed to support risk analysis rather than automatically approve or reject applications. Its outputs are not intended to constitute regulatory credit scores or validated lending recommendations.
+
+In conventional credit risk analysis, expected loss may be expressed as
+\begin{equation}
+    \mathrm{EL}=\mathrm{PD}\times\mathrm{LGD}\times\mathrm{EAD},
+\end{equation}
+where PD is probability of default, LGD is loss given default and EAD is exposure at default. This framework motivates the project, but the available target is a proxy for repayment difficulties, not a verified regulatory PD. LGD and EAD are not estimated at the current stage.
+
+\section{Project Objectives}
+The project aims to:
+\begin{itemize}
+    \item Understand the business meaning, structure and quality of credit application data.
+    \item Establish a reproducible evaluation protocol that limits data leakage.
+    \item Identify financial and historical variables associated with repayment difficulties through exploratory and statistical analysis.
+    \item Compare interpretable and higher-capacity classification models on consistent data partitions.
+    \item Evaluate discrimination, probability calibration, error trade-offs and potential fairness concerns.
+    \item Develop an explainable inference service and an interactive demonstration, supported by tests and technical documentation.
+\end{itemize}
+The first two objectives are addressed in the completed setup and data understanding phases. The remaining objectives define subsequent work.
+
+\section{Methodology and Project Roadmap}
+The workflow separates understanding, experimentation and deployment. Each phase produces evidence and documented decisions before the next phase begins. Table~\ref{tab:roadmap} summarizes the planned lifecycle and current implementation status.
+
+\begin{table}[H]
+\centering\small
+\caption{Project roadmap and implementation status.}\label{tab:roadmap}
+\begin{tabularx}{\textwidth}{@{}c X l@{}}
+\toprule
+\textbf{Phase} & \textbf{Scope} & \textbf{Status} \\
+\midrule
+00 & Business understanding and project setup & Completed \\
+01 & Data understanding and partitioning & Completed \\
+02 & Exploratory data analysis & Planned \\
+03 & Data preprocessing & Planned \\
+04 & Feature engineering & Planned \\
+05 & Machine learning modeling & Planned \\
+06 & Evaluation and optimization & Planned \\
+07 & Credit scoring and explainable AI & Planned \\
+08 & MLOps and experiment tracking & Planned \\
+09 & Backend development & Planned \\
+10 & Dashboard development & Planned \\
+11 & Deployment and monitoring & Planned \\
+12 & Portfolio and final documentation & Planned \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Project Setup and Technical Environment}
+\label{chap:setup}
+
+\section{Development Environment}
+The development workflow is based on Python 3.11.9, Visual Studio Code and Jupyter notebooks. A project-specific virtual environment isolates Python dependencies from other projects. The notebook uses the dedicated \texttt{creditrisk-ai} kernel. Relative paths derived from the project root replace machine-specific absolute paths so that the analysis can be reproduced on another workstation with the same directory structure.
+
+\section{Technology Selection}
+The current technical stack was selected for structured data manipulation, exploratory analysis and reproducible evaluation. Table~\ref{tab:stack} distinguishes tools already used in the initial phases from candidate technologies for later development. The latter are not presented as implemented components.
+
+\begin{table}[H]
+\centering\small
+\caption{Technologies used in the completed phases.}\label{tab:stack}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Technology} & \textbf{Purpose and rationale} \\
+\midrule
+Python 3.11.9 & Primary programming language; provides a mature data science ecosystem. \\
+VS Code / Jupyter & Interactive, traceable development combining executable code, narrative and results. \\
+Pandas & Data ingestion, schema inspection, missingness analysis, grouping and report generation. \\
+NumPy & Numerical operations, Boolean indicators and baseline prediction arrays. \\
+Matplotlib / Seaborn & Statistical plots for data quality, target distribution and partition verification. \\
+Scikit-learn & Classification metrics and reproducible stratified partitioning; planned pipelines and model evaluation. \\
+\texttt{pathlib} / JSON & Portable file paths and machine-readable configuration and summary artifacts. \\
+Git & Project version control and traceability of code changes. \\
+\LaTeX & Structured technical reporting and integration of analytical figures. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Candidate technologies for subsequent phases.}\label{tab:planned-stack}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Technology} & \textbf{Intended purpose} \\
+\midrule
+SQL / PostgreSQL & Historical credit data integration and relational feature aggregation. \\
+Scikit-learn & Preprocessing pipelines, logistic regression, tree models and cross-validation. \\
+XGBoost / LightGBM & Gradient boosting models for heterogeneous tabular data. \\
+Optuna & Reproducible hyperparameter search. \\
+SHAP & Global and individual prediction explanations. \\
+MLflow & Experiment tracking, model artifacts and configuration comparison. \\
+FastAPI / Pydantic & Model serving and input schema validation. \\
+Streamlit & Interactive risk assessment demonstration. \\
+Docker / Pytest & Reproducible packaging and automated testing. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The planned modeling approach prioritizes logistic regression as an interpretable reference and tree-based boosting as a higher-capacity alternative. Deep learning and distributed processing are not initial requirements for this tabular problem. The final technology choices will depend on measured performance, maintainability and computational cost.
+
+\section{Project Organization and Reproducibility}
+Raw data, notebooks, generated artifacts, models and tests are kept in separate directories. The initial data understanding workflow is implemented in \texttt{00\_data\_understanding.ipynb}. The principal directory organization is as follows:
+
+\begin{lstlisting}
+Credit-risk/
+|-- .venv/
+|-- data/
+|   |-- raw/
+|   `-- processed/
+|       |-- split_manifest.csv
+|       `-- split_config.json
+|-- notebooks/
+|   `-- 00_data_understanding.ipynb
+|-- reports/
+|-- src/
+|-- models/
+|-- tests/
+|-- requirements.txt
+|-- README.md
+`-- .gitignore
+\end{lstlisting}
+
+Raw files are kept separate from derived artifacts. The intended version-control policy excludes bulky source data, the virtual environment and generated model files. The split manifest and configuration preserve data partition assignments across future notebooks. The raw dataset itself is not embedded in this report.
+
+\chapter{Data Understanding}
+\label{chap:data-understanding}
+
+\section{Data Source and Observation Unit}
+The data originate from the \href{https://www.kaggle.com/competitions/home-credit-default-risk/data}{Home Credit Default Risk dataset}, distributed through Kaggle. The principal observation is a credit application identified by \texttt{SK\_ID\_CURR}. The labeled application table contains 307,511 records, while the competition test table contains 48,744 unlabeled records.
+
+\begin{table}[H]
+\centering\small
+\caption{Application table dimensions.}\label{tab:dataset-dimensions}
+\begin{tabularx}{\textwidth}{@{}Xrrl@{}}
+\toprule
+\textbf{File} & \textbf{Rows} & \textbf{Columns} & \textbf{Target} \\
+\midrule
+\texttt{application\_train.csv} & 307,511 & 122 & Available \\
+\texttt{application\_test.csv} & 48,744 & 121 & Unavailable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The source also provides a data dictionary comprising 219 entries across seven documented table groups. The dictionary was loaded with Latin-1 encoding and filtered to extract the definitions of the application variables. The main application table is the initial modeling scope; the remaining tables will be investigated and integrated during feature engineering.
+
+\begin{table}[H]
+\centering\small
+\caption{Data sources identified through the official data dictionary.}\label{tab:data-sources}
+\begin{tabularx}{\textwidth}{@{}p{0.43\textwidth} X@{}}
+\toprule
+\textbf{Table} & \textbf{Business meaning} \\
+\midrule
+\texttt{application\_train/test.csv} & Current applications and labeled outcomes in the training file. \\
+\texttt{bureau.csv} & Historical credit bureau records from other institutions. \\
+\texttt{bureau\_balance.csv} & Monthly status of bureau credits. \\
+\texttt{previous\_application.csv} & Previous credit applications. \\
+\texttt{POS\_CASH\_balance.csv} & Monthly point-of-sale and cash credit balances. \\
+\texttt{credit\_card\_balance.csv} & Monthly historical credit card balances. \\
+\texttt{installments\_payments.csv} & Historical installment and payment records. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Feature Schema and Data Types}
+A schema audit was conducted using \texttt{info()}, \texttt{dtypes}, \texttt{select\_dtypes()} and \texttt{nunique()}. The identifier and target were separated from the 120 candidate input features. The resulting feature schema links each column to its physical data type, cardinality, role and dictionary description.
+
+\begin{table}[H]
+\centering\small
+\caption{Observed data types and feature characteristics.}\label{tab:schema}
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+\toprule
+\textbf{Characteristic} & \textbf{Count} \\
+\midrule
+Total columns & 122 \\
+Floating-point columns (\texttt{float64}) & 65 \\
+Integer columns (\texttt{int64}), including ID and target & 41 \\
+String columns & 16 \\
+Candidate numerical input features & 104 \\
+Candidate text-based categorical input features & 16 \\
+Candidate features with exactly two observed values & 36 \\
+Candidate features with exactly one observed value & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The physical data type does not necessarily determine the statistical nature of a variable. For example, an integer may represent an identifier, an ordinal rating, a binary flag or a quantitative count. The binary features in Table~\ref{tab:schema} are a subset of the numerical and categorical features, not additional columns. Cardinality ignores missing values under the default \texttt{nunique()} behavior; near-constant variables still require further assessment.
+
+The highest categorical cardinality was 58 observed values for \texttt{ORGANIZATION\_TYPE}, followed by 18 for \texttt{OCCUPATION\_TYPE}. One-hot encoding is therefore a reasonable initial candidate, although rare categories and model-specific encoding alternatives will be examined later. The training and Kaggle test tables have matching feature names and observed data types after accounting for the target. This supports schema compatibility but does not establish that their distributions are identical.
+
+\section{Data Quality Assessment}
+\subsection{Completeness and Missing Values}
+Completeness was assessed through explicit missing-value counts and percentages. For a column $j$ with $N$ records and $m_j$ missing entries, the missing rate is
+\begin{equation}
+    r_j = \frac{m_j}{N}\times 100.
+\end{equation}
+The labeled table contains 9,152,465 missing cells out of 37,516,342 total cells, corresponding to 24.40\%. A total of 67 of its 122 columns contain at least one missing value; 41 columns exceed a 50\% missing rate.
+
+\begin{table}[H]
+\centering\small
+\caption{Number of columns by explicit missing-value rate.}\label{tab:missing-bands}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Missing-value rate} & \textbf{Columns} \\
+\midrule
+0\% & 55 \\
+$(0,5]$\% & 10 \\
+$(5,20]$\% & 7 \\
+$(20,50]$\% & 9 \\
+$(50,75]$\% & 41 \\
+$(75,100]$\% & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{images/phase01_missing_values.png}{\includegraphics[width=0.94\textwidth]{images/phase01_missing_values.png}}{\fbox{\parbox[c][2.4cm][c]{0.83\textwidth}{\centering Generate \texttt{phase01\_missing\_values.png} using the report figure cells.}}}
+\caption{Twenty application variables with the highest explicit missing-value rates, computed on the full labeled dataset.}\label{fig:missing-values}
+\end{figure}
+
+Housing-related variables account for many of the highest missing rates. For example, \texttt{COMMONAREA\_AVG} has 214,865 missing entries (69.87\%), while \texttt{OWN\_CAR\_AGE} has 202,929 (65.99\%). The external score \texttt{EXT\_SOURCE\_1} has a missing rate of 56.38\%. A high missing rate alone does not justify deleting a feature: the underlying information may remain predictive, or absence may itself be meaningful.
+
+\subsection{Structural Missingness and Conditional Analysis}
+The audit distinguishes ordinary missing observations from information that is not applicable. Cross-tabulations were used to examine missingness conditional on related business variables. Table~\ref{tab:car-age} shows that all 202,924 non-car owners have a missing car age, while only five of 104,587 car owners lack this information.
+
+\begin{table}[H]
+\centering\small
+\caption{Availability of car age by vehicle ownership.}\label{tab:car-age}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Owns a car} & \textbf{Available} & \textbf{Missing} & \textbf{Total} \\
+\midrule
+No & 0 & 202,924 & 202,924 \\
+Yes & 104,582 & 5 & 104,587 \\
+\midrule
+Total & 104,582 & 202,929 & 307,511 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This supports a structural interpretation for non-car owners. A global median imputation would assign a numerical car age to applicants without a car. Conditional imputation or a model-specific representation of missingness is therefore a more meaningful candidate to evaluate.
+
+Occupation information is missing for 96,391 applicants (31.35\%). The missing rate is 99.99\% among pensioners and 100\% among unemployed applicants, compared with 15.70\% among working applicants. These differences argue against a completely random missingness mechanism for this variable. They are compatible with structural missingness or dependence on observed income type, but the precise missing-data mechanism cannot be established from the available observations alone. Rare income categories must also be interpreted with caution.
+
+\subsection{Duplicates and Identifier Integrity}
+Complete row duplication and identifier duplication were checked separately. No duplicated records, missing application identifiers or duplicated identifiers were detected in the labeled table. All 307,511 application identifiers are distinct. The labeled and Kaggle test files also have no common application identifiers. These checks establish application-level uniqueness, but do not prove that different application identifiers necessarily represent different borrowers.
+
+\subsection{Hidden Missing Values and Special Codes}
+The explicit missing-value audit was complemented by a search for special categorical codes. Table~\ref{tab:special-values} summarizes the detected values. Such codes are not automatically classified as missing by standard Boolean missing-value checks.
+
+\begin{table}[H]
+\centering\small
+\caption{Detected special categorical and numerical values.}\label{tab:special-values}
+\begin{tabularx}{\textwidth}{@{}Xlrr@{}}
+\toprule
+\textbf{Feature} & \textbf{Code} & \textbf{Count} & \textbf{Rate (\%)} \\
+\midrule
+\texttt{CODE\_GENDER} & XNA & 4 & 0.0013 \\
+\texttt{NAME\_FAMILY\_STATUS} & Unknown & 2 & 0.0007 \\
+\texttt{ORGANIZATION\_TYPE} & XNA & 55,374 & 18.0072 \\
+\texttt{DAYS\_EMPLOYED} & 365243 & 55,374 & 18.0072 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The employment duration variable is expressed relative to the application date. Its minimum is $-17,912$ days and its median is $-1,213$ days. However, the positive code 365243 occurs 55,374 times and makes the overall mean approximately 63,815 days. Interpreted literally, the code would correspond to about a thousand years and is therefore not a valid employment duration.
+
+The code occurs in 99.98\% of pensioner records and 100\% of unemployed records, while it does not occur in the other observed income categories. This suggests a non-applicable or special employment status. The coding convention itself remains unverified. The matching frequency of the organization code XNA is another potential relationship to investigate; identical counts alone do not establish row-level correspondence.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{images/phase01_conditional_missingness.png}{\includegraphics[width=0.96\textwidth]{images/phase01_conditional_missingness.png}}{\fbox{\parbox[c][2.4cm][c]{0.83\textwidth}{\centering Generate \texttt{phase01\_conditional\_missingness.png} using the report figure cells.}}}
+\caption{Occupation missingness and employment special-code rates by income type. Rates are conditional on each income category.}\label{fig:conditional-missingness}
+\end{figure}
+
+A candidate treatment is to replace the invalid duration with a missing value and retain an indicator of the original code. This avoids interpreting the code as an actual duration without discarding a substantial portion of the applicant population. No such transformation has yet been applied.
+
+\subsection{Numerical Outlier Assessment}
+Selected financial and demographic features were examined using descriptive statistics, boxplots and the interquartile range (IQR). The conventional exploratory bounds are
+\begin{equation}
+    \mathrm{IQR}=Q_3-Q_1,\qquad
+    L=Q_1-1.5\,\mathrm{IQR},\qquad U=Q_3+1.5\,\mathrm{IQR}.
+\end{equation}
+Values outside these bounds are flagged for investigation, not automatically removed. The reported percentages use the number of non-missing observations for each feature.
+
+\begin{table}[H]
+\centering\small
+\caption{IQR outlier audit for selected features.}\label{tab:outliers}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Feature} & \textbf{Flagged values} & \textbf{Rate (\%)} \\
+\midrule
+\texttt{DAYS\_EMPLOYED} & 72,217 & 23.48 \\
+\texttt{AMT\_GOODS\_PRICE} & 14,728 & 4.79 \\
+\texttt{AMT\_INCOME\_TOTAL} & 14,035 & 4.56 \\
+\texttt{AMT\_ANNUITY} & 7,504 & 2.44 \\
+\texttt{AMT\_CREDIT} & 6,562 & 2.13 \\
+\texttt{CNT\_CHILDREN} & 4,272 & 1.39 \\
+\texttt{DAYS\_BIRTH} & 0 & 0.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For total income, $Q_1=112,500$ and $Q_3=202,500$, giving an IQR of 90,000 and an upper bound of 337,500 in the dataset's monetary units. The median is 147,150, the mean approximately 168,798 and the maximum 117,000,000. These observations suggest a strongly right-skewed distribution and motivate investigation of log transformation or robust scaling for suitable models. The maximum cannot be verified as a valid or erroneous income using the available source alone.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{images/phase01_income_distribution.png}{\includegraphics[width=0.94\textwidth]{images/phase01_income_distribution.png}}{\fbox{\parbox[c][2.4cm][c]{0.83\textwidth}{\centering Generate \texttt{phase01\_income\_distribution.png} using the report figure cells.}}}
+\caption{Income distribution on a logarithmic horizontal axis, retaining the extreme values in the labeled data.}\label{fig:income}
+\end{figure}
+
+The upper IQR bound for number of children is 2.5, meaning that families with three or more children are flagged despite being potentially valid. For employment duration, 55,374 of the 72,217 flags correspond to the known special code. Recomputing the employment statistics after semantic treatment will be necessary. These cases illustrate the importance of combining statistical detection with domain-specific interpretation.
+
+\subsection{Business Consistency Checks}
+Seven exploratory rules were applied to identify non-positive income, credit and annuity amounts, ages outside 18--100 years, negative child counts, family sizes below one and child counts exceeding family size. No violations were detected. An additional comparison found no observed annuity exceeding the corresponding credit amount.
+
+These results indicate that the observed values satisfy the selected checks, not that every record is complete or accurate. In particular, numerical comparisons do not necessarily flag missing annuity or family-size values. The age interval is an exploratory assumption rather than a regulatory lending criterion. Independent verification against original financial records is unavailable.
+
+\section{Target Understanding and Class Imbalance}
+\subsection{Target Definition and Integrity}
+According to the data dictionary, \texttt{TARGET=1} indicates that an applicant experienced a delay exceeding an unspecified number of days on at least one of an unspecified number of initial installments. \texttt{TARGET=0} represents all other cases. The precise delay threshold and observation window are not disclosed. Consequently, the target must not be equated with a standardized twelve-month probability of default.
+
+Automated assertions confirmed two valid target classes, no missing labels and no invalid target values. The Kaggle test table does not contain the target.
+
+\begin{table}[H]
+\centering\small
+\caption{Observed target distribution in the labeled application table.}\label{tab:target}
+\begin{tabularx}{\textwidth}{@{}l X rr@{}}
+\toprule
+\textbf{Class} & \textbf{Meaning} & \textbf{Count} & \textbf{Rate (\%)} \\
+\midrule
+0 & Other cases & 282,686 & 91.93 \\
+1 & Payment difficulties & 24,825 & 8.07 \\
+\midrule
+Total & & 307,511 & 100.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{images/phase01_target_distribution.png}{\includegraphics[width=0.75\textwidth]{images/phase01_target_distribution.png}}{\fbox{\parbox[c][2.4cm][c]{0.83\textwidth}{\centering Generate \texttt{phase01\_target\_distribution.png} using the report figure cells.}}}
+\caption{Target class imbalance in the full labeled dataset.}\label{fig:target}
+\end{figure}
+
+The imbalance ratio is $282,686/24,825\approx 11.39:1$. The class imbalance motivates appropriate evaluation criteria and experiments with weighting and threshold selection; it does not automatically require resampling.
+
+\subsection{Descriptive Majority-Class Baseline}
+A naive classifier predicting class 0 for every application was evaluated for illustration. Its confusion matrix and metrics are reported below.
+
+\begin{table}[H]
+\centering\small
+\caption{Confusion matrix of the majority-class baseline (full labeled dataset).}\label{tab:baseline-cm}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{Predicted 0} & \textbf{Predicted 1} \\
+\midrule
+Actual 0 & 282,686 (TN) & 0 (FP) \\
+Actual 1 & 24,825 (FN) & 0 (TP) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Descriptive baseline performance.}\label{tab:baseline-metrics}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value (\%)} \\
+\midrule
+Accuracy & 91.93 \\
+Balanced accuracy & 50.00 \\
+Precision (zero-division convention) & 0.00 \\
+Recall & 0.00 \\
+F1-score & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The high accuracy masks a complete failure to detect positive cases. Precision is mathematically undefined because no positive predictions are produced; the implementation reports zero using \texttt{zero\_division=0}. This baseline is descriptive and does not represent independent test performance or a trained model.
+
+\subsection{Business Costs and Evaluation Strategy}
+A false negative corresponds to an undetected case of repayment difficulty, whereas a false positive represents an unnecessary risk alert. Their relative consequences depend on the decision process and financial exposure. A simplified cost function was implemented:
+\begin{equation}
+    C = C_{\mathrm{FN}}\,\mathrm{FN}+C_{\mathrm{FP}}\,\mathrm{FP}.
+\end{equation}
+For illustrative costs of 20,000 MAD per false negative and 2,000 MAD per false positive, the descriptive baseline produces a hypothetical cost of 496,500,000 MAD. These are scenario assumptions, not observed bank losses or a validated financial cost model.
+
+The subsequent evaluation protocol will prioritize ROC-AUC for discrimination and average precision for the positive class, complemented by recall, precision, F1-score, calibration metrics and cost-sensitive threshold analysis. Class weighting and threshold optimization will be evaluated against unweighted models. Any resampling must remain confined to the training portion of the relevant experiment.
+
+\section{Data Leakage and Fairness Assessment}
+\subsection{Prediction Time and Availability}
+The proposed prediction time is the point when the application and proposed financing conditions are available, before the final credit decision and disbursement. Features must be available at that point. The target is removed from the candidate input matrix and the application identifier is retained for traceability and joins, not used as a predictive feature.
+
+The audit examined dictionary definitions, application timing variables and temporal fields of historical tables. The external scores \texttt{EXT\_SOURCE\_1/2/3} require special attention because their construction and timing are not fully documented. Credit amounts, annuities, documents and credit bureau queries also require availability checks. Historical aggregates must be constructed using information available at prediction time, distinguishing known scheduled obligations from future observed events.
+
+\begin{table}[H]
+\centering\small
+\caption{Preliminary feature availability audit.}\label{tab:leakage}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Audit status} & \textbf{Columns} & \textbf{Share (\%)} \\
+\midrule
+Pending review & 73 & 59.84 \\
+Requires verification & 36 & 29.51 \\
+Likely available & 11 & 9.02 \\
+Exclude from model inputs & 2 & 1.64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The 109 columns pending review or requiring verification are not demonstrated leakage sources; their eligibility has not been fully established. The audit is preliminary. Unverified features must be reviewed or excluded from a conservative model configuration before training. An ablation study can assess the predictive contribution of external scores, but cannot independently certify their temporal validity.
+
+\subsection{Prevention of Train--Test Contamination}
+Learned preprocessing parameters, including imputation statistics, scaling parameters and category mappings, must be fitted on training data only. The learned transformations are then applied without refitting to validation and test data. During cross-validation, preprocessing must be fitted within each training fold, preferably using a Scikit-learn pipeline. Feature selection and resampling must follow the same isolation principle. These are established methodological requirements; the final modeling pipeline has not yet been implemented.
+
+\subsection{Fairness Considerations}
+The preliminary audit identified nine demographic or geographic variables for fairness review, including gender, age, family composition, education and regional indicators. The proposed initial model excludes gender from predictive inputs while retaining it separately for fairness analysis. This is a candidate design choice, not proof of fairness or legal compliance. Other features may act as proxies for sensitive characteristics and require further assessment.
+
+\section{Reproducible Data Partitioning}
+\subsection{Stratified Random Split}
+A stratified random partitioning protocol was implemented using \texttt{train\_test\_split()} with \texttt{random\_state=42}. Because sufficiently documented absolute application dates are unavailable, a reliable chronological split cannot currently be constructed. A random stratified split preserves the approximate positive class proportion across partitions but does not assess generalization under future economic conditions.
+
+The labeled dataset was first divided into an 85\% development subset and a 15\% internal test subset. The development subset was then divided into training and validation partitions. The relative validation fraction was
+\begin{equation}
+    r_{\mathrm{val,relative}}=\frac{0.15}{0.70+0.15}=0.1764706.
+\end{equation}
+The resulting partitions are documented in Table~\ref{tab:split}.
+
+\begin{table}[H]
+\centering\small
+\caption{Actual stratified split sizes and class distributions.}\label{tab:split}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Partition} & \textbf{Rows} & \textbf{Class 0} & \textbf{Class 1} & \textbf{Positive (\%)} \\
+\midrule
+Training & 215,257 & 197,880 & 17,377 & 8.0727 \\
+Validation & 46,127 & 42,403 & 3,724 & 8.0734 \\
+Internal test & 46,127 & 42,403 & 3,724 & 8.0734 \\
+\midrule
+Total & 307,511 & 282,686 & 24,825 & 8.0729 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{images/phase01_split_distribution.png}{\includegraphics[width=0.94\textwidth]{images/phase01_split_distribution.png}}{\fbox{\parbox[c][2.4cm][c]{0.83\textwidth}{\centering Generate \texttt{phase01\_split\_distribution.png} using the report figure cells.}}}
+\caption{Class proportions in the training, validation and internal test partitions.}\label{fig:split}
+\end{figure}
+
+The training partition will be used for exploratory analysis, fitting and cross-validation. The validation partition will support model configuration selection and a dedicated calibration and threshold protocol. The internal test partition is reserved for final evaluation. The separate Kaggle test file contains 48,744 unlabeled observations and is intended for inference or competition submission.
+
+\subsection{Partition Integrity and Split Manifest}
+Automated checks verified disjoint application identifier sets, complete coverage of the labeled dataset, consistent candidate feature schemas, feature--target index alignment, class proportion preservation within 0.1 percentage points and separation from Kaggle test identifiers. All recorded integrity checks passed.
+
+A two-column manifest, \texttt{split\_manifest.csv}, assigns each of the 307,511 application identifiers to exactly one partition. Its associated \texttt{split\_config.json} records the strategy, random seed, ratios, identifier and source dataset. The manifest was reloaded and used to reconstruct the training partition; the reconstructed dataset contained 215,257 rows and 122 columns, and its identifier set matched the original training partition. This ensures reproducible membership independently of row order and facilitates consistent historical feature integration.
+
+\section{Preprocessing Decision Register}
+The initial audit informs a set of candidate preprocessing decisions. The identifier and target exclusions are fixed methodological requirements; the remaining strategies must be assessed on training data and through controlled experiments.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Candidate preprocessing strategies and their rationale.}\label{tab:preprocessing}
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth} X X@{}}
+\toprule
+\textbf{Feature or issue} & \textbf{Proposed treatment} & \textbf{Rationale} \\
+\midrule
+\texttt{SK\_ID\_CURR}, \texttt{TARGET} & Exclude from predictive inputs & Traceability and prevention of direct target leakage. \\
+\texttt{OWN\_CAR\_AGE} & Conditional imputation & Distinguish non-applicability from unknown age. \\
+\texttt{OCCUPATION\_TYPE} & Unknown / not applicable category & Respect the relationship with income type. \\
+\texttt{DAYS\_EMPLOYED} & Missing value and special-code indicator & Prevent interpretation as an actual duration. \\
+\texttt{ORGANIZATION\_TYPE} & Investigate XNA semantics & Potential structural absence. \\
+\texttt{AMT\_INCOME\_TOTAL} & Evaluate log transformation & Compress extreme values and address asymmetry. \\
+\texttt{CNT\_CHILDREN} & Retain plausible observations & Statistical rarity is not invalidity. \\
+External scores & Availability review, imputation and ablation & Evaluate admissibility and predictive contribution. \\
+\texttt{CODE\_GENDER} & Proposed exclusion; separate audit & Fairness considerations. \\
+Class imbalance & Weighting and threshold optimization & Evaluate minority detection and business trade-offs. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No definitive imputation, categorical encoding, resampling or feature transformation has been applied to the original application data in this phase.
+
+\section{Generated Artifacts}
+The notebook consolidates the data understanding process into reusable CSV, JSON and Markdown outputs. These artifacts document observed evidence, proposed decisions and the partitioning configuration.
+
+\begin{table}[H]
+\centering\small
+\caption{Data understanding artifacts and their roles.}\label{tab:artifacts}
+\begin{tabularx}{\textwidth}{@{}p{0.54\textwidth} X@{}}
+\toprule
+\textbf{Artifact} & \textbf{Purpose} \\
+\midrule
+\texttt{feature\_schema.csv} & Column definitions, types, roles and cardinalities. \\
+\texttt{data\_quality\_report.csv} & Column-level completeness and distinct values. \\
+\texttt{special\_values\_report.csv} & Detected categorical special codes. \\
+\texttt{outlier\_report.csv} & IQR thresholds and counts. \\
+\texttt{business\_quality\_report.csv} & Business rule audit. \\
+\texttt{target\_distribution.csv} & Target class statistics. \\
+\texttt{naive\_baseline\_report.csv} & Descriptive baseline metrics. \\
+\texttt{data\_leakage\_report.csv} & Availability and fairness audit. \\
+\texttt{split\_report.csv} & Partition sizes and class distributions. \\
+\texttt{split\_manifest.csv} & Persistent application assignments. \\
+\texttt{split\_config.json} & Partitioning configuration. \\
+\texttt{data\_understanding\_summary.json} & Machine-readable phase summary. \\
+\texttt{preprocessing\_strategy.csv} & Candidate preprocessing decisions. \\
+\texttt{data\_understanding\_report.md} & Narrative phase summary. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations and Phase Conclusion}
+The completed phase established the data structure, target definition, major quality issues, initial leakage and fairness concerns, and a reproducible data partitioning protocol. Nevertheless, several limitations remain: incomplete source provenance and feature availability information; lack of reliable absolute application timestamps; an outcome definition that is not equivalent to regulatory default; possible fairness risks; and hypothetical rather than observed financial costs. The dataset also does not provide sufficient information to establish generalization to a new institution or borrower population.
+
+A preliminary descriptive audit was performed before the internal split. Therefore, the held-out test set was not entirely unseen at the descriptive level. From this point onward, model-related exploratory analysis and learned transformations will be based on the training partition, and the internal test set will remain reserved for final evaluation. The pending feature availability reviews and near-constant feature analysis remain open tasks.
+
+The next phase will investigate distributions, statistical relationships and potential risk indicators through exploratory data analysis. The results will be used to refine preprocessing and feature engineering decisions without presenting untested candidate strategies as established improvements.
+
 
 
 
